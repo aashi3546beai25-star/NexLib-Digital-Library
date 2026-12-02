@@ -1,6 +1,5 @@
 package app;
 
-import model.Book;
 import model.IssueRecord;
 import model.Reservation;
 import model.Student;

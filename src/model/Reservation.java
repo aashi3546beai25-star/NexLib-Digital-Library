@@ -7,11 +7,11 @@ import java.io.Serializable;
  */
 public class Reservation implements Serializable {
     private static final long serialVersionUID = 1L;
-    private String resId, studentId, studentName, bookId, bookTitle, status = "WAITING";
+    private String resId, studentId, studentName, bookId, status = "WAITING";
 
     public Reservation(String resId, String stuId, String stuName, String bookId, String title) {
         this.resId = resId; this.studentId = stuId; this.studentName = stuName;
-        this.bookId = bookId; this.bookTitle = title;
+        this.bookId = bookId;
     }
 
     public String getResId() { return resId; }

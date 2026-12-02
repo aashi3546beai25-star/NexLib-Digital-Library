@@ -1,6 +1,5 @@
 package app;
 
-import exception.LibraryException;
 import model.*;
 import service.LibraryService;
 import storage.DataStore;

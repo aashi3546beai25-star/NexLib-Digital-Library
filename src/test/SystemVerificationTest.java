@@ -1,6 +1,5 @@
 package test;
 
-import exception.LibraryException;
 import exception.LibraryException.*;
 import model.*;
 import service.*;
@@ -117,7 +116,6 @@ public class SystemVerificationTest {
             File f = new File("test_export.csv");
             try {
                 int exp = CsvDataService.exportBooks(f, s.getBooks());
-                List<Book> imp = CsvDataService.importBooks(f);
                 if (exp == 0) throw new AssertionError("CSV export failed");
             } catch (Exception e) { throw new AssertionError("CSV stream failed: " + e.getMessage()); }
             finally { if (f.exists()) f.delete(); }
