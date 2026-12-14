@@ -75,7 +75,7 @@ The program creates one table called `books` inside the `nexlib` database:
 
 ## 8. Setup and Run
 
-Install JDK 21, MySQL Server, and MySQL Connector/J. Put the connector jar at `lib/mysql-connector-j.jar`, set the MySQL username and password in `DatabaseConfig.java`, start MySQL, and run `run.bat`. The program creates the database and table on its first run.
+Install JDK 21, MySQL Server, and MySQL Connector/J. Put the connector jar at `lib/mysql-connector-j.jar`, put your MySQL password in the ignored local `mysql-password.txt` file, start MySQL, and run `run.bat`. The program creates the database and table on its first run.
 
 ## 9. Current Scope
 

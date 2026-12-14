@@ -1,8 +1,13 @@
 @echo off
+setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 if not exist out mkdir out
 if exist out\sources.tmp del out\sources.tmp
-for /R src %%f in (*.java) do echo "%%f">>out\sources.tmp
+for /R src %%f in (*.java) do (
+    set "SOURCE=%%f"
+    set "SOURCE=!SOURCE:\=/!"
+    echo "!SOURCE!">>out\sources.tmp
+)
 javac -d out @out\sources.tmp
 if errorlevel 1 (
     del out\sources.tmp

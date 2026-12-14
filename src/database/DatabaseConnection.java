@@ -10,13 +10,13 @@ public class DatabaseConnection {
         return DriverManager.getConnection(
                 DatabaseConfig.SERVER_URL,
                 DatabaseConfig.USERNAME,
-                DatabaseConfig.PASSWORD);
+                DatabaseConfig.password());
     }
 
     public Connection openDatabaseConnection() throws SQLException {
         return DriverManager.getConnection(
                 DatabaseConfig.DATABASE_URL,
                 DatabaseConfig.USERNAME,
-                DatabaseConfig.PASSWORD);
+                DatabaseConfig.password());
     }
 }

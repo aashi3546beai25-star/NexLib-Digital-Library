@@ -2,3 +2,4 @@
 out/
 books.csv
 lib/mysql-connector-j.jar
+mysql-password.txt

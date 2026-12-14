@@ -8,7 +8,7 @@ NexLib is a menu-driven Java program for adding, viewing, searching, borrowing, 
 - MySQL Server running on this computer
 - MySQL Connector/J saved as `lib/mysql-connector-j.jar`
 
-The program creates the `nexlib` database and its `books` table the first time it starts. In `src/database/DatabaseConfig.java`, set `USERNAME` and `PASSWORD` to match your local MySQL account. The default is `root` with an empty password.
+The program creates the `nexlib` database and its `books` table the first time it starts. The default MySQL username is `root`. Put your MySQL password on one line in a file named `mysql-password.txt` in the project folder. Git ignores this local password file, so it is not pushed to GitHub.
 
 ## Run in VS Code
 
