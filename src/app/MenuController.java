@@ -18,10 +18,11 @@ public class MenuController {
             case "7": new ReportAction().run(input, service); break;
             case "8": new ExportBooksAction().run(input, service); break;
             case "9": new ImportBooksAction().run(input, service); break;
+            case "10": new ShowStudentsAction().run(input, service); break;
             case "0":
                 System.out.println("Goodbye!");
                 return false;
-            default: System.out.println("Choose a number from 0 to 9.");
+            default: System.out.println("Choose a number from 0 to 10.");
         }
         return true;
     }

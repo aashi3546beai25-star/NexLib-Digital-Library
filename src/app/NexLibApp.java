@@ -5,6 +5,7 @@ import database.DatabaseSetup;
 import exception.BookAlreadyBorrowedException;
 import exception.BookNotFoundException;
 import exception.DuplicateBookException;
+import exception.StudentNotFoundException;
 import service.LibraryService;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -33,7 +34,7 @@ public class NexLibApp {
             try {
                 running = controller.runChoice(choice, input, service);
             } catch (DuplicateBookException | BookNotFoundException
-                    | BookAlreadyBorrowedException | IllegalArgumentException
+                    | BookAlreadyBorrowedException | StudentNotFoundException | IllegalArgumentException
                     | IllegalStateException exception) {
                 System.out.println("Notice: " + exception.getMessage());
             } catch (SQLException exception) {

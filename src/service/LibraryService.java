@@ -1,9 +1,11 @@
 package service;
 
 import exception.BookNotFoundException;
+import exception.StudentNotFoundException;
 import database.BookDatabase;
 import model.Book;
 import model.BookStatus;
+import model.Student;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -35,6 +37,10 @@ public class LibraryService {
         return library.getAll();
     }
 
+    public List<Student> allStudents() throws SQLException {
+        return database.findAllStudents();
+    }
+
     public Book findBook(String id) {
         Book book = library.find(id);
         if (book == null) {
@@ -43,11 +49,14 @@ public class LibraryService {
         return book;
     }
 
-    public void borrowBook(String id) throws SQLException {
+    public void borrowBook(String id, String studentId) throws SQLException {
         Book book = findBook(id);
+        if (!database.studentExists(studentId.trim().toUpperCase())) {
+            throw new StudentNotFoundException("That student ID was not found. Choose option 10 to see IDs.");
+        }
         book.borrow();
         try {
-            database.update(book);
+            database.recordBorrow(book, studentId.trim().toUpperCase());
         } catch (SQLException exception) {
             book.giveBack();
             throw exception;
@@ -58,7 +67,7 @@ public class LibraryService {
         Book book = findBook(id);
         book.giveBack();
         try {
-            database.update(book);
+            database.recordReturn(book);
         } catch (SQLException exception) {
             book.borrow();
             throw exception;

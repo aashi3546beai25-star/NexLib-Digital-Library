@@ -2,7 +2,7 @@
 
 ## Short introduction
 
-> NexLib is a basic Java library catalog system. I can add, display, search, borrow, return, and remove books. The book data is stored in MySQL using JDBC. I also use collections to manage the catalog, a Stream to count book statuses, a simple thread for the report, and CSV files for import and export. The project is split into small classes so each part has one clear job.
+> NexLib is a basic Java library catalog system. It starts with sample books and students. I can add, display, search, borrow, return, and remove books. When I borrow a book, I enter the student ID. MySQL stores books and current loans using JDBC. I also use collections, a Stream report, a simple thread, and CSV import/export.
 
 ## Explain one book operation
 
@@ -41,6 +41,10 @@ It is an empty spot for a value. `setString` puts the book's ID, title, or autho
 
 It contains the database operations for reading, adding, updating, and deleting books.
 
+### Which student IDs can I use to borrow a book?
+
+Choose menu option `10` to see the starter students. For example, use `STU101` with book ID `B101`.
+
 ### Where is the Stream API used?
 
 `BookReport.count` uses `stream`, `filter`, a lambda condition, and `count` to count books with one status.
@@ -68,12 +72,13 @@ Book rules throw named exceptions such as `DuplicateBookException` and `BookNotF
 ## Demonstration sequence
 
 1. Start MySQL and run `run.bat`.
-2. Add a book with ID `B101`, title `Java Basics`, and author `A. Writer`.
-3. Display and search for `B101`.
-4. Borrow the book, show the report, and return it.
-5. Export to `books.csv` and point out the three columns.
-6. Restart the program and show that the record remains in MySQL.
+2. Choose option `2` to see the books already added.
+3. Choose option `10` to see student IDs.
+4. Borrow book `B101` using student ID `STU101`.
+5. Show the report, then return `B101`.
+6. Export to `books.csv` and point out the three columns.
+7. Restart the program and show that the records remain in MySQL.
 
 ## Topics not implemented
 
-The program does not have student accounts, reservations, overdue fines, RFID hardware, or advanced thread coordination. The report and walkthrough describe only the code that is present.
+The program has sample student records and IDs, but no student login, reservations, overdue fines, RFID hardware, or advanced thread coordination. The report describes only the code that is present.

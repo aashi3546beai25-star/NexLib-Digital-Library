@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import model.Book;
 import model.BookStatus;
+import model.Student;
 
 // This class sends simple SQL commands to add, read, change, or remove books.
 public class BookDatabase {
@@ -43,15 +44,68 @@ public class BookDatabase {
         }
     }
 
-    public void update(Book book) throws SQLException {
-        String sql = "UPDATE books SET title = ?, author = ?, status = ? WHERE id = ?";
+    public List<Student> findAllStudents() throws SQLException {
+        List<Student> students = new ArrayList<>();
+        String sql = "SELECT student_id, name FROM students";
+        try (Connection connection = database.openDatabaseConnection();
+             Statement statement = connection.createStatement();
+             ResultSet results = statement.executeQuery(sql)) {
+            while (results.next()) {
+                students.add(new Student(
+                        results.getString("student_id"),
+                        results.getString("name")));
+            }
+        }
+        return students;
+    }
+
+    public boolean studentExists(String studentId) throws SQLException {
+        String sql = "SELECT student_id FROM students WHERE student_id = ?";
         try (Connection connection = database.openDatabaseConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, book.getTitle());
-            statement.setString(2, book.getAuthor());
-            statement.setString(3, book.getStatus().name());
-            statement.setString(4, book.getId());
-            statement.executeUpdate();
+            statement.setString(1, studentId);
+            try (ResultSet results = statement.executeQuery()) {
+                return results.next();
+            }
+        }
+    }
+
+    public void recordBorrow(Book book, String studentId) throws SQLException {
+        String updateBook = "UPDATE books SET status = 'BORROWED' WHERE id = ?";
+        String addLoan = "INSERT INTO loans (book_id, student_id) VALUES (?, ?)";
+        try (Connection connection = database.openDatabaseConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement update = connection.prepareStatement(updateBook);
+                 PreparedStatement loan = connection.prepareStatement(addLoan)) {
+                update.setString(1, book.getId());
+                update.executeUpdate();
+                loan.setString(1, book.getId());
+                loan.setString(2, studentId);
+                loan.executeUpdate();
+                connection.commit();
+            } catch (SQLException exception) {
+                connection.rollback();
+                throw exception;
+            }
+        }
+    }
+
+    public void recordReturn(Book book) throws SQLException {
+        String updateBook = "UPDATE books SET status = 'AVAILABLE' WHERE id = ?";
+        String removeLoan = "DELETE FROM loans WHERE book_id = ?";
+        try (Connection connection = database.openDatabaseConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement update = connection.prepareStatement(updateBook);
+                 PreparedStatement loan = connection.prepareStatement(removeLoan)) {
+                update.setString(1, book.getId());
+                update.executeUpdate();
+                loan.setString(1, book.getId());
+                loan.executeUpdate();
+                connection.commit();
+            } catch (SQLException exception) {
+                connection.rollback();
+                throw exception;
+            }
         }
     }
 

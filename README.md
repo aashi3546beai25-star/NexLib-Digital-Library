@@ -1,6 +1,6 @@
 # NexLib - Basic Java Library Project
 
-NexLib is a menu-driven Java program for adding, viewing, searching, borrowing, returning, and removing books. It stores the catalog in a MySQL database through JDBC.
+NexLib is a menu-driven Java program for adding, viewing, searching, borrowing, returning, and removing books. It stores books, students, and active loans in MySQL through JDBC.
 
 ## What you need
 
@@ -8,7 +8,7 @@ NexLib is a menu-driven Java program for adding, viewing, searching, borrowing, 
 - MySQL Server running on this computer
 - MySQL Connector/J saved as `lib/mysql-connector-j.jar`
 
-The program creates the `nexlib` database and its `books` table the first time it starts. The default MySQL username is `root`. Put your MySQL password on one line in a file named `mysql-password.txt` in the project folder. Git ignores this local password file, so it is not pushed to GitHub.
+The program creates the `nexlib` database and its tables the first time it starts. It also adds three starter books and three starter students if those tables are empty. The default MySQL username is `root`. Put your MySQL password on one line in `mysql-password.txt` in the project folder. Git ignores this local password file, so it is not pushed to GitHub.
 
 ## Run in VS Code
 
@@ -21,16 +21,16 @@ The program creates the `nexlib` database and its `books` table the first time i
    .\run.bat
    ```
 
-5. Use the numbered menu. Add a sample book (`B101`, `Java Basics`, `A. Writer`), borrow it, return it, then restart to see that it remains in MySQL.
+5. Use option `2` to see the starter books and option `10` to see student IDs (`STU101`, `STU102`, `STU103`). Borrow a book by entering its book ID and one of those student IDs.
 
 ## Source layout
 
-The `src` folder contains 34 Java files. Each menu action has its own small class so it is easier to follow during a code walkthrough.
+The `src` folder contains 37 Java files. Each menu action has its own small class so it is easier to follow during a code walkthrough.
 
 - `src/app` - program start, menu, input, and one class for each menu action
 - `src/database` - MySQL connection, initial table setup, and JDBC book queries
 - `src/exception` - errors shown for duplicate and missing book IDs
-- `src/model` - a book and its available/borrowed status
+- `src/model` - books, students, and book status
 - `src/service` - library rules and coordination between the menu and database
 - `src/storage` - CSV catalog import and export
 - `src/util` - input checks, searching, sorting, and reports
@@ -39,7 +39,7 @@ The `src` folder contains 34 Java files. Each menu action has its own small clas
 
 - Classes, objects, constructors, encapsulation, and enums
 - `ArrayList`, `HashMap`, and generic collection types
-- Exceptions and input validation
+- Exceptions and input validation, including unknown student IDs
 - JDBC connections, `Statement`, `PreparedStatement`, and `ResultSet`
 - Lambda expression and Stream API in the availability report
 - `Comparator` for sorting by title or author

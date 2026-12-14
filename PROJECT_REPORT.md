@@ -18,38 +18,38 @@ The project is designed for a beginner code walkthrough. Each menu action has it
 
 ## 3. Project Features
 
-1. Add a book with a unique ID, title, and author.
+1. Start with three sample books and add more books with a unique ID, title, and author.
 2. Display books sorted by title or author.
 3. Search for a book by ID.
-4. Borrow and return a book.
+4. Borrow a book using a known student ID and return it.
 5. Remove an available book.
 6. Show total, available, and borrowed counts.
 7. Export books to `books.csv` and import books from that file.
-8. Keep the catalog in MySQL between program runs.
+8. Keep books, sample student IDs, and current borrowers in MySQL between program runs.
 
 ## 4. How the Program Is Organized
 
-The `src` folder contains 34 Java files.
+The `src` folder contains 37 Java files.
 
 | Package | Purpose |
 | --- | --- |
 | `app` | Main loop, menu, input, and one class per menu action |
 | `database` | JDBC connection settings, table setup, and book queries |
-| `exception` | Named errors for duplicate IDs, missing books, and borrowed books |
-| `model` | `Book` and `BookStatus` |
+| `exception` | Named errors for duplicate IDs, missing books, and unknown student IDs |
+| `model` | `Book`, `Student`, and `BookStatus` |
 | `service` | Library rules and coordination between collections and JDBC |
 | `storage` | CSV import and export |
 | `util` | Validation, ID search, sorting, report counts, and audit task |
 
 ## 5. Main Program Flow
 
-`NexLibApp.main` creates the MySQL database and table if needed, loads existing books through `BookDatabase`, and then shows the menu in a loop. `MenuController` sends the selected number to an action class. The action calls `LibraryService`, which checks the requested operation and updates both the in-memory `Library` and MySQL.
+`NexLibApp.main` creates the MySQL database and tables if needed, adds starter rows when the books or students tables are empty, loads existing books through `BookDatabase`, and then shows the menu in a loop. `MenuController` sends the selected number to an action class. The action calls `LibraryService`, which checks the requested operation and updates both the in-memory `Library` and MySQL.
 
 `Library` uses an `ArrayList<Book>` for listing and a `HashMap<String, Book>` for ID searches. `Book` keeps its fields private and changes its status through `borrow` and `giveBack` methods.
 
 ## 6. Database Design
 
-The program creates one table called `books` inside the `nexlib` database:
+The program creates three tables inside the `nexlib` database:
 
 | Column | Type | Purpose |
 | --- | --- | --- |
@@ -58,11 +58,13 @@ The program creates one table called `books` inside the `nexlib` database:
 | `author` | `VARCHAR(150)` | Author name |
 | `status` | `VARCHAR(20)` | `AVAILABLE` or `BORROWED` |
 
-`BookDatabase.findAll` reads rows with `SELECT` and `ResultSet`. `insert`, `update`, and `delete` use `PreparedStatement` parameters. `DatabaseConnection` opens connections using the JDBC `DriverManager`.
+The `students` table stores student IDs and names. The `loans` table connects a borrowed book ID to the student ID that borrowed it.
+
+`BookDatabase` reads books and students with `SELECT` and `ResultSet`. It uses `PreparedStatement` for book changes and records the student ID in `loans` when a book is borrowed. The app starts with books `B101`–`B103` and students `STU101`–`STU103` if the tables are empty.
 
 ## 7. Syllabus Mapping
 
-- **OOP and encapsulation:** `Book`, `Library`, services, and action classes.
+- **OOP and encapsulation:** `Book`, `Student`, `Library`, services, and action classes.
 - **Strings and validation:** `BookValidator` checks empty text and commas used by the simple CSV format.
 - **Exceptions:** duplicate IDs, missing IDs, already-borrowed books, and database or file errors.
 - **Collections:** `ArrayList`, `HashMap`, `List<Book>`, and `Map<String, Book>`.
