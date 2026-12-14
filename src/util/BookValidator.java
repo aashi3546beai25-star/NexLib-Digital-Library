@@ -6,10 +6,6 @@ public class BookValidator {
         if (value == null || value.trim().isEmpty()) {
             throw new IllegalArgumentException(fieldName + " cannot be empty.");
         }
-        String cleanValue = value.trim();
-        if (cleanValue.contains(",")) {
-            throw new IllegalArgumentException(fieldName + " cannot contain a comma in this simple CSV project.");
-        }
-        return cleanValue;
+        return value.trim();
     }
 }

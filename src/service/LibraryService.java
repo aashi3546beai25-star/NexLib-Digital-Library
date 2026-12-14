@@ -52,7 +52,7 @@ public class LibraryService {
     public void borrowBook(String id, String studentId) throws SQLException {
         Book book = findBook(id);
         if (!database.studentExists(studentId.trim().toUpperCase())) {
-            throw new StudentNotFoundException("That student ID was not found. Choose option 10 to see IDs.");
+            throw new StudentNotFoundException("That student ID was not found. Choose option 8 to see IDs.");
         }
         book.borrow();
         try {

@@ -21,18 +21,17 @@ The program creates the `nexlib` database and its tables the first time it start
    .\run.bat
    ```
 
-5. Use option `2` to see the starter books and option `10` to see student IDs (`STU101`, `STU102`, `STU103`). Borrow a book by entering its book ID and one of those student IDs.
+5. Use option `2` to see the starter books and option `8` to see student IDs (`STU101`, `STU102`, `STU103`). Borrow a book by entering its book ID and one of those student IDs.
 
 ## Source layout
 
-The `src` folder contains 37 Java files. Each menu action has its own small class so it is easier to follow during a code walkthrough.
+The `src` folder contains 33 Java files. Each menu action has its own small class so it is easier to follow during a code walkthrough.
 
 - `src/app` - program start, menu, input, and one class for each menu action
 - `src/database` - MySQL connection, initial table setup, and JDBC book queries
 - `src/exception` - errors shown for duplicate and missing book IDs
 - `src/model` - books, students, and book status
 - `src/service` - library rules and coordination between the menu and database
-- `src/storage` - CSV catalog import and export
 - `src/util` - input checks, searching, sorting, and reports
 
 ## Syllabus topics shown
@@ -45,6 +44,5 @@ The `src` folder contains 37 Java files. Each menu action has its own small clas
 - `Comparator` for sorting by title or author
 - A basic background thread for the library report
 - MySQL data persistence
-- Buffered file reading and writing for catalog CSV import/export
 
 This is a small learning project. It has no login system, RFID hardware, reservation queue, or fine calculation.

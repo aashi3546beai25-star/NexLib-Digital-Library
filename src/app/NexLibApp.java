@@ -7,7 +7,6 @@ import exception.BookNotFoundException;
 import exception.DuplicateBookException;
 import exception.StudentNotFoundException;
 import service.LibraryService;
-import java.io.IOException;
 import java.sql.SQLException;
 
 // Program starting point: reads choices and calls the matching action.
@@ -39,8 +38,6 @@ public class NexLibApp {
                 System.out.println("Notice: " + exception.getMessage());
             } catch (SQLException exception) {
                 System.out.println("Database operation failed: " + exception.getMessage());
-            } catch (IOException exception) {
-                System.out.println("CSV file operation failed: " + exception.getMessage());
             }
         }
         input.close();

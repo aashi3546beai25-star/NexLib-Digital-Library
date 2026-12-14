@@ -2,7 +2,7 @@
 
 ## Short introduction
 
-> NexLib is a basic Java library catalog system. It starts with sample books and students. I can add, display, search, borrow, return, and remove books. When I borrow a book, I enter the student ID. MySQL stores books and current loans using JDBC. I also use collections, a Stream report, a simple thread, and CSV import/export.
+> NexLib is a basic Java library catalog system. It starts with sample books and students. I can add, display, search, borrow, return, and remove books. When I borrow a book, I enter the student ID. MySQL stores books and current loans using JDBC. I also use collections, a Stream report, and a simple thread.
 
 ## Explain one book operation
 
@@ -43,7 +43,7 @@ It contains the database operations for reading, adding, updating, and deleting 
 
 ### Which student IDs can I use to borrow a book?
 
-Choose menu option `10` to see the starter students. For example, use `STU101` with book ID `B101`.
+Choose menu option `8` to see the starter students. For example, use `STU101` with book ID `B101`.
 
 ### Where is the Stream API used?
 
@@ -53,17 +53,13 @@ Choose menu option `10` to see the starter students. For example, use `STU101` w
 
 `CatalogAuditTask` extends `Thread`. `ReportAction` starts it and uses `join` to wait until the counts are ready.
 
-### Why can book fields not contain commas?
-
-The beginner CSV reader splits each row at commas. Disallowing commas in fields keeps the import/export code short and easy to explain.
-
 ### What does `join` do in the report?
 
 It makes the main program wait for the report thread to finish counting before printing its results.
 
 ### What does try-with-resources do?
 
-It closes the database connection, reader, or writer automatically when the `try` block ends.
+It closes the database connection automatically when the `try` block ends.
 
 ### Where are exceptions handled?
 
@@ -73,11 +69,10 @@ Book rules throw named exceptions such as `DuplicateBookException` and `BookNotF
 
 1. Start MySQL and run `run.bat`.
 2. Choose option `2` to see the books already added.
-3. Choose option `10` to see student IDs.
+3. Choose option `8` to see student IDs.
 4. Borrow book `B101` using student ID `STU101`.
 5. Show the report, then return `B101`.
-6. Export to `books.csv` and point out the three columns.
-7. Restart the program and show that the records remain in MySQL.
+6. Restart the program and show that the records remain in MySQL.
 
 ## Topics not implemented
 
