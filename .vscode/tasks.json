@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run NexLib in terminal",
+      "type": "shell",
+      "command": "if (!(Test-Path out)) { New-Item -ItemType Directory out | Out-Null }; javac -d out @src/sources.txt; if ($?) { java -cp out app.NexLibApp }",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$javac",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}
