@@ -1,6 +1,5 @@
 package app;
 
-import model.Book;
 import service.LibraryService;
 import util.CatalogAuditTask;
 
