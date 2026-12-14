@@ -1,3 +1,4 @@
 *.class
 out/
-books.txt
+books.csv
+lib/mysql-connector-j.jar

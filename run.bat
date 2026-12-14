@@ -1,12 +1,16 @@
 @echo off
 cd /d "%~dp0"
 if not exist out mkdir out
-javac -d out @src\sources.txt
+if exist out\sources.tmp del out\sources.tmp
+for /R src %%f in (*.java) do echo "%%f">>out\sources.tmp
+javac -d out @out\sources.tmp
 if errorlevel 1 (
+    del out\sources.tmp
     echo.
     echo Compilation failed. Check the Java error messages above.
     pause
     exit /b 1
 )
-java -cp out app.NexLibApp
+del out\sources.tmp
+java -cp "out;lib\mysql-connector-j.jar" app.NexLibApp
 pause

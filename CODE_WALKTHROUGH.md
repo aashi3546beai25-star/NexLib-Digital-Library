@@ -1,40 +1,48 @@
 # NexLib Code Walkthrough
 
-Read this beside the Java files. Each source file has short comments too. The package folders follow the organization shown in your VS Code screenshot.
+NexLib is a small library program. The menu calls one action class, the service applies the library rules, and `BookDatabase` uses JDBC to read or change MySQL.
 
-## `src/app/NexLibApp.java` - the main flow
+## Main flow
 
-- `main` is where Java begins. It creates `InputReader`, then creates `LibraryService` using `books.txt`.
-- The first `try/catch` handles a file read error on startup. If the file cannot be read, the app prints an explanation and returns.
-- `running` controls the `while` loop. The menu repeats while `running` is true.
-- `switch (choice)` checks the typed menu choice. Each `case` calls one short action method; `break` finishes that case.
-- Option `0` saves the books and sets `running` false so the loop ends.
-- The catch blocks print expected validation, ID, status, or file errors without crashing the menu.
-- `add`, `display`, `search`, `borrow`, `giveBack`, `remove`, and `report` each do one menu action.
+- `app/NexLibApp.java` is where Java starts. It creates the database and table if needed, loads the books, and repeats the menu until the user exits.
+- `app/Menu.java` prints the numbered choices.
+- `app/InputReader.java` reads a full line from the keyboard.
+- `app/MenuController.java` matches a menu number to its action class.
+- `app/AddBookAction.java`, `DisplayBooksAction.java`, `SearchBookAction.java`, `BorrowBookAction.java`, `ReturnBookAction.java`, `RemoveBookAction.java`, and `ReportAction.java` each perform one menu task.
 
-## Packages and files
+## Book and library rules
 
-- `app/Menu.java` prints the menu options. `app/InputReader.java` reads a complete line from the keyboard with `Scanner`.
-- `model/Book.java` represents one book with private fields, getter methods, borrowing rules, and conversion to/from a saved text row.
-- `model/BookStatus.java` is an enum. A status can only be `AVAILABLE` or `BORROWED`.
-- `util/BookValidator.java` rejects blank text and the `|` character reserved by the save format.
-- `service/Library.java` stores books in an `ArrayList` for listing and a `HashMap` for ID lookup. `add` rejects duplicate IDs; `remove` checks the ID and refuses to remove a borrowed book.
-- `util/BookSearch.java` looks up the typed ID in the map and ignores letter case.
-- `service/LibraryService.java` connects book actions to storage. After a change it saves the updated collection.
-- `storage/BookStorage.java` reads and writes `books.txt` with buffered character streams. Try-with-resources closes the file automatically. It skips damaged rows.
-- `util/BookSorter.java` copies and sorts books by title using `Comparator` and the `Book::getTitle` method reference.
-- `util/BookReport.java` uses a Stream, `filter`, a lambda (`book -> ...`), and `count` to count books with a status.
-- `exception/` contains three small exception classes for duplicate IDs, missing IDs, and borrowing an already borrowed book. The menu catches and displays their messages.
-- `test/package-info.java` marks the test package shown in the project layout. No test framework is needed to run the app.
+- `model/Book.java` stores one book's ID, title, author, and status.
+- `model/BookStatus.java` limits status to `AVAILABLE` or `BORROWED`.
+- `service/Library.java` keeps books in an `ArrayList` and a `HashMap` for ID lookup. It checks for duplicate IDs and prevents borrowed books from being removed.
+- `service/LibraryService.java` applies book actions and asks the database class to save changes.
+- `exception/` contains small named errors for duplicate IDs, missing books, and borrowing an already borrowed book.
+- `util/BookValidator.java` checks the text entered for a book.
+- `util/BookSearch.java` looks up an ID in the map.
+- `util/BookSorter.java`, `BookTitleComparator.java`, and `BookAuthorComparator.java` sort copies of the catalog.
+
+## MySQL and JDBC
+
+- `database/DatabaseConfig.java` holds the MySQL username and password for your local server.
+- `database/DatabaseConnection.java` opens JDBC connections.
+- `database/DatabaseSetup.java` creates the `nexlib` database and `books` table when needed.
+- `database/BookDatabase.java` runs the basic SQL operations. `findAll` uses `SELECT` and `ResultSet`; `insert`, `update`, and `delete` use `PreparedStatement` parameters.
+- MySQL Connector/J is required when running the program. The setup steps are in `README.md`.
+
+## CSV file handling
+
+- `storage/BookCsvExporter.java` writes the catalog to `books.csv` with a `BufferedWriter`.
+- `storage/BookCsvImporter.java` reads `books.csv` with a `BufferedReader` and creates available books from its rows.
+- The simple CSV format has three columns: `id,title,author`. To keep parsing easy to explain, book fields cannot contain commas.
+- `app/ExportBooksAction.java` and `ImportBooksAction.java` connect import/export to menu choices 8 and 9. Imported books are saved to MySQL.
+
+## Collections, Stream API, and threading
+
+- `util/BookReport.java` uses `stream`, `filter`, a lambda, and `count` to count books by status.
+- `util/CatalogAuditTask.java` extends Java's `Thread` class and runs that count in a separate thread.
+- `app/ReportAction.java` starts the thread and waits for its result using `join`.
+- `run.bat` gathers the Java files, compiles them, and starts `NexLibApp`.
 
 ## Short viva speech
 
-> NexLib is a basic terminal library management application. Book represents one book and BookStatus represents whether it is available or borrowed. Library stores books in an ArrayList and a HashMap. LibraryService connects the menu actions to BookStorage, which saves records in books.txt. The app can add, display, search, borrow, return, and remove books. BookSorter uses Comparator, and BookReport uses Stream filter and count. Typing a book ID simulates an RFID scan. This simple version uses a text file and does not connect to RFID hardware or JDBC.
-
-## Quick demonstration
-
-1. Run the app. Choose `1`; enter `B101`, `Java Basics`, `A. Writer`.
-2. Choose `2` and point out the record.
-3. Choose `4`; enter `B101`. Choose `7` to show the counts.
-4. Choose `5`; enter `B101`. Choose `0` to save and exit.
-5. Run again and choose `2` to show the saved record was loaded.
+> NexLib is a basic Java library catalog program. The Book class stores each book, and Library checks IDs and tracks books with an ArrayList and HashMap. MenuController sends each choice to a small action class. LibraryService applies the rules, while BookDatabase uses JDBC to save and load the records in MySQL. The report demonstrates a lambda, the Stream API, and a simple thread. The project is split into small files so each part is easy to explain.

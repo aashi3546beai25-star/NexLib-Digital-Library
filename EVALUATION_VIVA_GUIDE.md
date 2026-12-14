@@ -1,169 +1,79 @@
-# NexLib – 3-Stage University Evaluation & Viva Voce Guide
-### Course: Programming in Java (25CSE0202) – Chitkara University
-**A Comprehensive Evaluation & Viva Voce Guide Aligned with Lectures 13–54 (CA-3 Project Milestone)**
+# NexLib: Viva and Code Walkthrough Guide
 
----
+## Short introduction
 
-## 📌 OVERVIEW: What to Present in Each Evaluation
+> NexLib is a basic Java library catalog system. I can add, display, search, borrow, return, and remove books. The book data is stored in MySQL using JDBC. I also use collections to manage the catalog, a Stream to count book statuses, a simple thread for the report, and CSV files for import and export. The project is split into small classes so each part has one clear job.
 
-```
-┌────────────────────────────────┐     ┌────────────────────────────────┐     ┌────────────────────────────────┐
-│            EVAL 1              │     │            EVAL 2              │     │            EVAL 3              │
-│  Design, OOP & Working Core   │ ──> │   Collections & Concurrency    │ ──> │ File Handling, Streams & Demo  │
-│ (Lectures 13–15)               │     │ (Lectures 16–33)               │     │ (Lectures 43–54)               │
-│ • Problem Statement & Scope    │     │ • List, Set & Map Hierarchies  │     │ • Stream API & Lambda Pipeline │
-│ • 6 Layered Packages           │     │ • Iterator & ListIterator      │     │ • Introductory Generics        │
-│ • Abstract User -> Student/Lib │     │ • Comparable & Comparators     │     │ • Character Streams (CSV I/O)  │
-│ • Custom Exception Hierarchy   │     │ • Multithreading Daemon & Sync │     │ • Byte Streams & Serialization │
-│ • Working Menu Prototype       │     │ • Inter-Thread wait()/notify() │     │ • 13-Point Test Suite Pass     │
-└────────────────────────────────┘     └────────────────────────────────┘     └────────────────────────────────┘
-```
+## Explain one book operation
 
----
+Use **Add a book** as the example:
 
-## 🟢 EVALUATION 1: Design, OOP Concepts & Basic Prototype (Lectures 13–15)
+1. `Menu.show` prints the menu.
+2. `NexLibApp` reads the menu number with `InputReader`.
+3. `MenuController` selects `AddBookAction`.
+4. `AddBookAction` reads the ID, title, and author.
+5. `LibraryService.addBook` creates a `Book` and asks `Library` to check the ID.
+6. `BookDatabase.insert` sends an `INSERT` query to MySQL with a `PreparedStatement`.
 
-### 1. Topics Evaluated in Eval 1:
-- Problem Statement and Academic Project Scope.
-- Class and package structure (`app`, `model`, `service`, `storage`, `util`, `exception`, `test`).
-- Core OOP Concepts: Encapsulation, Inheritance, Abstraction, Polymorphism.
-- Custom checked exception hierarchy extending `LibraryException`.
-- A fully working menu-driven console application.
+## Common viva questions
 
-### 2. Simple Viva Answers to Memorize for Eval 1:
+### Why use a `Book` class?
 
-#### Q1: "What is your project about?"
-> *"Sir/Ma'am, NexLib is a modular, terminal-based digital college library management system written in standard Core Java without external dependencies. It provides administrative access for librarians, self-service circulation for students, automated overdue fine calculation at Rs. 5/day, background daemon audit monitoring, and file handling with text/CSV import/export."*
+It keeps the information and behavior for one book together. Its fields are private, and its methods control borrowing and returning.
 
-#### Q2: "Show me Inheritance in your code."
-> *"In package `model`, abstract class `User.java` provides the base identity. Both `Student.java` and `Librarian.java` extend `User`. They inherit common properties like `id`, `name`, and `password`, which eliminates redundancy."*
-- **File to open:** `src/model/User.java`, `src/model/Student.java`.
+### Why use both `ArrayList` and `HashMap`?
 
-#### Q3: "Show me Abstraction in your code."
-> *"Abstraction is implemented in two ways:*
-> 1. *Abstract class `User` declares abstract methods `getRole()` and `displayProfile()`, forcing specialized child classes to provide concrete implementations.*
-> 2. *Service contracts separate presentation portals (`LibrarianPortal`, `StudentPortal`) from underlying business logic (`LibraryService`), hiding complex internal details."*
-- **File to open:** `src/model/User.java`.
+The list is convenient for displaying all books. The map finds one book quickly using its ID.
 
-#### Q4: "Show me Encapsulation in your code."
-> *"In model classes like `Book.java`, fields (`id`, `title`, `author`, `category`, `shelfLocation`, `available`) are declared `private`. Outside components can only read or modify them through public getters and setters that enforce input boundary validation."*
-- **File to open:** `src/model/Book.java`.
+### What is JDBC?
 
-#### Q5: "Show me Polymorphism in your code."
-> *"We implement both compile-time and runtime polymorphism:*
-> 1. **Compile-time (Method Overloading):** *`LibraryService.searchBooks(query)` vs `LibraryService.searchBooks(query, category)`; overloaded constructors across `Book.java` and `IssueRecord.java`.*
-> 2. **Run-time (Method Overriding):** *`Student` and `Librarian` override `displayProfile()` and `getRole()` dynamically at runtime."*
-- **File to open:** `src/service/LibraryService.java`.
+JDBC is Java's API for connecting to a database. NexLib gets a connection through `DriverManager`, sends SQL, and reads results from a `ResultSet`.
 
-#### Q6: "Show me your Custom Exception Hierarchy (Lect 13–15)."
-> *"In package `exception`, `LibraryException` is our root checked domain exception extending `Exception`. We defined nested domain exceptions:*
-> - `BookNotFoundException`
-> - `BookUnavailableException`
-> - `DuplicateBookException`
-> - `StudentNotFoundException`
-> - `InvalidInputException`
-> *All exceptions are caught gracefully in menu loops, preventing abnormal termination."*
-- **File to open:** `src/exception/LibraryException.java`.
+### Why use `PreparedStatement`?
 
----
+It lets the program put values into query placeholders such as `?`. This keeps the SQL easier to read and avoids joining user input into the query string.
 
-## 🟡 EVALUATION 2: Collections Framework & Multithreading (Lectures 16–33)
+### What does the question mark in SQL mean?
 
-### 1. Topics Evaluated in Eval 2:
-- Collections: `ArrayList`, `LinkedList`, `HashSet`, `TreeSet` (Lect 16–19).
-- Maps & Queues: `HashMap`, `TreeMap`, `Queue`, `Iterator`, `ListIterator` (Lect 20–22).
-- Sorting: `Comparable<Book>` and custom `Comparator` implementations (Lect 23–25).
-- Multithreading: `Thread`, `Runnable`, lifecycle, daemon threads, `sleep()`, `join()`, `interrupt()` (Lect 26–29).
-- Synchronization & Intrinsic Locks (Lect 30–31).
-- Inter-Thread Communication: `wait()`, `notify()`, `notifyAll()` guarded blocks (Lect 32–33).
+It is an empty spot for a value. `setString` puts the book's ID, title, or author into that spot before the query runs.
 
-### 2. Simple Viva Answers to Memorize for Eval 2:
+### What does the `BookDatabase` class do?
 
-#### Q1: "Which Collections did you use and WHY (Lect 16–22)?"
-> *"We utilized specific collections tailored for optimal performance:*
-> 1. **`ArrayList`:** *Stores dynamic records for books, students, and circulation logs.*
-> 2. **`HashMap` (`idToBookMap`):** *Provides instant O(1) constant-time book lookups by Book ID or Barcode.*
-> 3. **`TreeSet`:** *In `getUniqueCategoriesSorted()`, automatically sorts and deduplicates categories alphabetically.*
-> 4. **`HashSet`:** *In `getActiveBorrowerIds()`, maintains an un-duplicated set of student IDs with active loans.*
-> 5. **`TreeMap`:** *In `getBooksGroupedByCategory()`, maps category keys to book lists, sorted naturally.*
-> 6. **`Queue` (`LinkedList`):** *Maintains FIFO waiting queues for book reservations."*
-- **File to open:** `src/service/LibraryService.java` (lines 18–30, 160–210).
+It contains the database operations for reading, adding, updating, and deleting books.
 
-#### Q2: "Show me Iterator and ListIterator in your code (Lect 20–22)."
-> *"In `LibraryService.java`:*
-> 1. *`ListIterator<Book>` in `getBooksReversedWithListIterator()` traverses backwards using `hasPrevious()` and `previous()`.*
-> 2. *`Iterator<IssueRecord>` in `purgeOldReturnedRecords()` allows safe removal during list iteration without throwing `ConcurrentModificationException`."*
-- **File to open:** `src/service/LibraryService.java` (lines 190–225).
+### Where is the Stream API used?
 
-#### Q3: "Explain Comparable vs Comparator in your project (Lect 23–25)."
-> *"1. **`Comparable<Book>`:** Implemented in `Book.java` for natural ordering by Book ID (`compareTo(Book other)`).*
-> *2. **`Comparator<Book>`:** Defined directly in `Book.java` with multiple sorting strategies (`BY_TITLE`, `BY_AUTHOR`, `BY_CATEGORY`). Users can dynamically select their preferred sort order in the Librarian menu."*
-- **File to open:** `src/model/Book.java`.
+`BookReport.count` uses `stream`, `filter`, a lambda condition, and `count` to count books with one status.
 
-#### Q4: "Show me Multithreading and Daemon Threads in your code (Lect 26–29)."
-> *"In `BackgroundAuditDaemon.java`, we implemented `Runnable`. The daemon thread runs in the background (`setDaemon(true)`) with lower priority (`Thread.NORM_PRIORITY - 1`). It periodically executes audit scans every 10 seconds via `Thread.sleep()`. We can inspect its lifecycle states (`NEW`, `RUNNABLE`, `TIMED_WAITING`, `TERMINATED`), and stop it cleanly using `interrupt()` and `join()`."*
-- **File to open:** `src/service/BackgroundAuditDaemon.java`.
+### Where is multithreading used?
 
-#### Q5: "Show me Inter-Thread Communication with wait() and notifyAll() (Lect 32–33)."
-> *"In `BookReturnNotifier.java`, we implemented a producer-consumer monitor:*
-> - **Consumer (`waitForBook`):** *Calls `monitorLock.wait(timeout)` inside a guarded `while` loop.*
-> - **Producer (`signalBookReturned`):** *When a student returns a book in `LibraryService.returnBook()`, `signalBookReturned()` executes `monitorLock.notifyAll()`, waking waiting reservation threads."*
-- **File to open:** `src/service/BookReturnNotifier.java`.
+`CatalogAuditTask` extends `Thread`. `ReportAction` starts it and uses `join` to wait until the counts are ready.
 
----
+### Why can book fields not contain commas?
 
-## 🔴 EVALUATION 3: Stream API, File Handling & Final Defense (Lectures 43–54)
+The beginner CSV reader splits each row at commas. Disallowing commas in fields keeps the import/export code short and easy to explain.
 
-### 1. Topics Evaluated in Eval 3:
-- Stream API & Lambdas: Pipelines, `filter()`, `map()`, `sorted()`, `distinct()`, `limit()`, method references (Lect 43–46).
-- Introductory Generics: Generic class `DataResult<T>`, type safety, diamond operator `<>`, wildcard bounds `<? extends E>` (Lect 47–48).
-- File Handling: Character Streams (`FileReader`, `FileWriter`, `BufferedReader`, `BufferedWriter`, CSV export/import) (Lect 49–54).
-- Byte Streams: `FileInputStream`, `FileOutputStream`, Java Object Serialization (`DataStore`) with `.bak` safety (Lect 49–51).
-- 13-Point Automated Verification Suite (`test.SystemVerificationTest`).
+### What does `join` do in the report?
 
-### 2. Simple Viva Answers to Memorize for Eval 3:
+It makes the main program wait for the report thread to finish counting before printing its results.
 
-#### Q1: "Show me Stream API and Lambda Expressions in your code (Lect 43–46)."
-> *"In `LibraryService.java`, search and analytics leverage Stream pipelines:*
-> - `filter()`: `getAvailableBooksStream()` filters books matching `Book::isAvailable`.
-> - `map()`: Transforms loan records into fine amounts via `mapToDouble(IssueRecord::getFine)`.
-> - `sorted()`: Sorts books dynamically using method references like `Book::getTitle`.
-> - `distinct()` & `limit()`: Selects top distinct items."*
-- **File to open:** `src/service/LibraryService.java` (lines 125–165).
+### What does try-with-resources do?
 
-#### Q2: "Show me Generics in your code (Lect 47–48)."
-> *"In `DataResult<T>`, we created a generic response container demonstrating type safety, diamond operators, and a generic utility method `transform(List<? extends E>, Function<E, R>)` using bounded wildcards."*
-- **File to open:** `src/util/DataResult.java`.
+It closes the database connection, reader, or writer automatically when the `try` block ends.
 
-#### Q3: "How is File Handling and CSV Integration implemented (Lect 49–54)?"
-> *"In `CsvDataService.java`:*
-> - **Character Streams:** *`FileWriter` & `BufferedWriter` export the book catalog to `books_catalog_export.csv` and write circulation audit logs to text files.*
-> - **File Reading & Validation:** *`FileReader` & `BufferedReader` parse imported CSV rows into `Book` objects and integrate them into our Collections.*
-> - **Resource Safety:** *All file operations employ `try-with-resources` to ensure streams close safely even if exceptions occur.*
-> - **Byte Streams:** *`DataStore.java` uses `FileInputStream` and `FileOutputStream` for persistent binary serialization with atomic `.bak` fail-safe recovery."*
-- **File to open:** `src/storage/CsvDataService.java` and `src/storage/DataStore.java`.
+### Where are exceptions handled?
 
-#### Q4: "How do you prove that your code satisfies the entire syllabus?"
-> *"We created an automated 13-scenario test suite in `src/test/SystemVerificationTest.java`. Running `java -cp out test.SystemVerificationTest` tests all topics from Lecture 13 through Lecture 54, achieving a 100% pass rate."*
-- **File to open:** `src/test/SystemVerificationTest.java`.
+Book rules throw named exceptions such as `DuplicateBookException` and `BookNotFoundException`. `NexLibApp` catches them and prints a message so the menu can continue.
 
----
+## Demonstration sequence
 
-## 🎯 Quick Cheat-Sheet for Live Terminal Demo
+1. Start MySQL and run `run.bat`.
+2. Add a book with ID `B101`, title `Java Basics`, and author `A. Writer`.
+3. Display and search for `B101`.
+4. Borrow the book, show the report, and return it.
+5. Export to `books.csv` and point out the three columns.
+6. Restart the program and show that the record remains in MySQL.
 
-1. **Compile all source files:**
-   ```powershell
-   & "C:\Program Files\Java\jdk-26.0.1\bin\javac.exe" -d out (Get-ChildItem -Path src -Filter *.java -Recurse | ForEach-Object { $_.FullName })
-   ```
+## Topics not implemented
 
-2. **Run 13-Point Syllabus Verification Suite:**
-   ```powershell
-   & "C:\Program Files\Java\jdk-26.0.1\bin\java.exe" -cp out test.SystemVerificationTest
-   ```
-
-3. **Run Main Application:**
-   ```powershell
-   & "C:\Program Files\Java\jdk-26.0.1\bin\java.exe" -cp out app.Main
-   ```
-   - **Librarian Login:** `admin` / `admin123`
-   - **Student Login:** `STU101` / `pass123`
+The program does not have student accounts, reservations, overdue fines, RFID hardware, or advanced thread coordination. The report and walkthrough describe only the code that is present.

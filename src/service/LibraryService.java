@@ -1,29 +1,34 @@
 package service;
 
 import exception.BookNotFoundException;
+import database.BookDatabase;
 import model.Book;
 import model.BookStatus;
-import storage.BookStorage;
 
-import java.io.IOException;
-import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.List;
 
-// Connects menu actions to the library and saves changes to a file.
+// Connects menu actions to the in-memory library and MySQL database.
 public class LibraryService {
     private final Library library = new Library();
-    private final BookStorage storage;
+    private final BookDatabase database;
 
-    public LibraryService(Path file) throws IOException {
-        storage = new BookStorage(file);
-        for (Book book : storage.load()) {
+    public LibraryService(BookDatabase database) throws SQLException {
+        this.database = database;
+        for (Book book : database.findAll()) {
             library.add(book);
         }
     }
 
-    public void addBook(String id, String title, String author) throws IOException {
-        library.add(new Book(id, title, author, BookStatus.AVAILABLE));
-        storage.save(library.getAll());
+    public void addBook(String id, String title, String author) throws SQLException {
+        Book book = new Book(id, title, author, BookStatus.AVAILABLE);
+        library.add(book);
+        try {
+            database.insert(book);
+        } catch (SQLException exception) {
+            library.remove(book.getId());
+            throw exception;
+        }
     }
 
     public List<Book> allBooks() {
@@ -38,22 +43,36 @@ public class LibraryService {
         return book;
     }
 
-    public void borrowBook(String id) throws IOException {
-        findBook(id).borrow();
-        storage.save(library.getAll());
+    public void borrowBook(String id) throws SQLException {
+        Book book = findBook(id);
+        book.borrow();
+        try {
+            database.update(book);
+        } catch (SQLException exception) {
+            book.giveBack();
+            throw exception;
+        }
     }
 
-    public void returnBook(String id) throws IOException {
-        findBook(id).giveBack();
-        storage.save(library.getAll());
+    public void returnBook(String id) throws SQLException {
+        Book book = findBook(id);
+        book.giveBack();
+        try {
+            database.update(book);
+        } catch (SQLException exception) {
+            book.borrow();
+            throw exception;
+        }
     }
 
-    public void removeBook(String id) throws IOException {
+    public void removeBook(String id) throws SQLException {
+        Book book = findBook(id);
         library.remove(id);
-        storage.save(library.getAll());
-    }
-
-    public void save() throws IOException {
-        storage.save(library.getAll());
+        try {
+            database.delete(id);
+        } catch (SQLException exception) {
+            library.add(book);
+            throw exception;
+        }
     }
 }

@@ -12,6 +12,8 @@ public class Menu {
         System.out.println("5. Return a book");
         System.out.println("6. Remove an available book");
         System.out.println("7. Show library report");
-        System.out.println("0. Save and exit");
+        System.out.println("8. Export books to CSV");
+        System.out.println("9. Import books from CSV");
+        System.out.println("0. Exit");
     }
 }

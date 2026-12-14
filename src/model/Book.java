@@ -36,18 +36,6 @@ public class Book {
         status = BookStatus.AVAILABLE;
     }
 
-    public String toDataLine() {
-        return id + "|" + title + "|" + author + "|" + status;
-    }
-
-    public static Book fromDataLine(String line) {
-        String[] parts = line.split("\\|", -1);
-        if (parts.length != 4) {
-            throw new IllegalArgumentException("Invalid saved book row.");
-        }
-        return new Book(parts[0], parts[1], parts[2], BookStatus.valueOf(parts[3]));
-    }
-
     @Override
     public String toString() {
         return id + " | " + title + " | " + author + " | " + status;
